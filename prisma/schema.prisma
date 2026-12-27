@@ -1,0 +1,221 @@
+/// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// Role enum for authorization
+enum Role {
+  SUPER_ADMIN
+  ORGANIZATION_ADMIN
+  RECRUITER
+  CANDIDATE
+}
+
+// Permission enum for fine-grained access control
+enum Permission {
+  ORG_MEMBERS_READ
+  ORG_MEMBERS_WRITE
+  ORG_SETTINGS_READ
+  ORG_SETTINGS_WRITE
+  INTERVIEW_CREATE
+  INTERVIEW_READ
+  INTERVIEW_UPDATE
+  INTERVIEW_DELETE
+  CANDIDATE_PROFILE_READ
+  CANDIDATE_PROFILE_WRITE
+  RECRUITER_PROFILE_READ
+  RECRUITER_PROFILE_WRITE
+  RESUME_READ
+  RESUME_WRITE
+  JOB_ROLE_READ
+  JOB_ROLE_WRITE
+  AUDIT_LOG_READ
+}
+
+// --- Core Models ---
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String?
+  email         String         @unique
+  password      String         // never store plain-text; always bcrypt hash
+  role          Role           @default(CANDIDATE)
+  status        String         @default("active") // active, suspended, deleted
+  emailVerified DateTime?      @null
+  createdAt     DateTime       @default(now()) @onCreate(now())
+  updatedAt     DateTime       @updatedAt
+
+  // Relations
+  organizations Membership[]
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+}
+
+model Organization {
+  id          Int            @id @default(autoincrement())
+  name        String
+  description String?
+  slug        String         @unique
+  imageUrl    String?
+  createdAt   DateTime       @default(now()) @onCreate(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relations
+  members       Membership[]
+  audits        AuditLog[]
+}
+
+model Membership {
+  id          Int            @id @default(autoincrement())
+  userId      Int
+  organizationId Int
+  role        Role           // IN ORGANIZATION_CONTEXT: ORGANIZATION_ADMIN | CANDIDATE | etc.
+  joinedAt    DateTime       @default(now()) @onCreate(now())
+  status      String         @default("active") // active, pending, removed
+
+  @@ unique([userId, organizationId])
+  @@ index([organizationId])
+
+  // Relations
+  user        User          @relation(fields: [userId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+}
+
+// --- Authentication & Session Models ---
+
+model RefreshToken {
+  id            String         @id // JWT token string (not auto-generated; stored securely)
+  userId        Int
+  organizationId Int?         // null for global tokens, set for org-specific
+  expiresAt    DateTime
+  createdAt    DateTime       @default(now()) @onCreate(now())
+  revokedAt    DateTime?      @null
+  ipAddress    String?        // for rate-limiting / fraud detection
+  userAgent    String?        // for fraud detection
+
+  @@ index([userId])
+  @@ index([expiresAt])
+
+  // Relations
+  user        User          @relation(fields: [userId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id]), onDelete: SetNull
+}
+
+model AuditLog {
+  id            Int            @id @default(autoincrement())
+  userId        Int?           // null for system events
+  organizationId Int?          // null for system events
+  action        String         // e.g., "USER_LOGIN", "USER_LOGOUT", "PASSWORD_RESET", "ORG_JOIN", "ORG_LEAVE"
+  resourceType  String?        // e.g., "USER", "ORGANIZATION", "INTERVIEW"
+  resourceId    String?        // e.g., "user_123", "org_456"
+  details       Json?          // additional context
+  occurredAt    DateTime       @default(now()) @onCreate(now())
+  ipAddress    String?        // for security monitoring
+  userAgent    String?        // for security monitoring
+
+  @@ index([userId, occurredAt])
+  @@ index([organizationId, occurredAt])
+
+  // Relations
+  user        User   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+}
+
+// --- Profile Models ---
+
+model CandidateProfile {
+  id            Int            @id @default(autoincrement())
+  userId        Int            @unique
+  bio           String?
+  skills        Json?          // array of skill strings/levels
+  phone         String?
+  location      String?
+  website       String?
+  linkedinUrl   String?
+  githubUrl     String?
+   createdAt    DateTime       @default(now()) @onCreate(now())
+  updatedAt     DateTime       @updatedAt
+
+  // Relations
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume      Resume   @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+}
+
+model RecruiterProfile {
+  id            Int            @id @default(autoincrement())
+  userId        Int            @unique
+  companyName   String?
+  jobTitle      String?
+  department    String?
+  phone         String?
+  location      String?
+  website       String?
+  linkedinUrl   String?
+  foundedYear   Int?           // company founding year
+  createdAt     DateTime       @default(now()) @onCreate(now())
+  updatedAt     DateTime       @updatedAt
+
+  // Relations
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// --- Job Role Model ---
+
+model JobRole {
+  id            Int            @id @default(autoincrement())
+  name          String
+  slug          String         @unique
+  description   String?
+  level         String         // e.g., "entry", "mid", "senior", "lead", "director"
+  category      String         // e.g., "engineering", "product", "design", "sales"
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now()) @onCreate(now())
+  updatedAt     DateTime       @updatedAt
+
+  // Relations
+  interviews    Interview[]
+}
+
+// --- Interview Blueprint Model ---
+
+model Blueprint {
+  id                Int            @id @default(autoincrement())
+  candidateId       Int            // may be null for system-generated blueprints
+  organizationId    Int?           // null for global blueprints
+  desiredRole       String
+  experienceLevel   String         // e.g., "entry", "mid", "senior", "lead", "transition"
+  resumeSnapshot    Json?          // extracted resume data at blueprint creation
+  requiredSkills    Json           // required skills for this role
+  coreTechnicalTopics Json          // core technical topics to cover
+  resumeSpecificQuestions Json  // questions based on candidate's resume
+  projectValidationQuestions Json  // project-related validation questions
+  programmingTopics Json          // programming and problem-solving topics
+  hrBehavioralTopics Json          // HR and behavioral topics
+  communicationCriteria Json       // communication assessment criteria
+  practicalAssessments Json          // practical assessment opportunities
+  difficultyProgression Json        // difficulty progression plan
+  suggestedDurationRange Json         // suggested interview duration range
+  minimumCoverage   Json           // minimum assessment coverage
+  scoringRubric     Json           // role-specific scoring rubric
+  status            String         @default("pending") // pending, approved, in-progress, completed
+  createdAt         DateTime       @default(now()) @onCreate(now())
+  updatedAt         DateTime       @updatedAt
+
+  // Relations
+  candidate       User?          @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  organization    Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+}
+
+// Keep existing models but ensure they reference new schema
+// Resume stays as-is but now has organization context via user
+
+// --- Audit & Security ---
+
+// Keep existing models: InterviewQuestion, QuestionOption, CandidateAnswer, AssessmentCriteria, Assessment, SavedClaim
+// These will be updated to reference new User/Organization models as needed
+
+// --- Helper ---
+
+model _ migration internal model for internal use only

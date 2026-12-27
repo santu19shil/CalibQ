@@ -1,0 +1,22 @@
+{
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "apps/code-runner",
+    "packages/shared-types",
+    "packages/validation",
+    "packages/ai-contracts"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev": "npm run dev --workspaces",
+    "lint": "npm run lint --workspaces",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "eslint": "^9.14.0",
+    "typescript": "^5.6.3"
+  }
+}

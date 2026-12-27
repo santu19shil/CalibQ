@@ -1,0 +1,75 @@
+# Dependencies
+node_modules
+*.pnp
+**/node_modules/
+
+# Environment variables
+.env
+**/.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Prisma
+.prisma
+
+# Production
+dist
+.build/
+
+# TypeScript
+*.tsbuildinfo
+*.tscov
+tsconfig.tsbuildinfo
+
+# Vite
+dist
+*.session.*
+
+# ESLint
+.eslintcache
+.eslintignore
+
+# Prettier
+.prettierrc
+.prettierrc.json
+.prettierignore
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode/
+.idea/
+
+# CalibQ specific
+/uploads
+
+# Environment files - never commit real credentials
+.env*
+**/.env*
+!.env.example
+!**/.env.example
+
+# Deployment
+.vercel/
+coverage/
+*.log
+
+# Generated Prisma client
+apps/api/generated/prisma/
+
+# Temporary diagnostic files
+temp.txt
+temp_errors.txt
+temp.tscerr.txt
+errors.txt
+**/temp.txt
+**/temp_errors.txt
+**/temp.tscerr.txt
+**/errors.txt
+
+# Legacy application directories - temporarily excluded
+/backend/
+/frontend/

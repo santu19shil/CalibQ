@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ORGANIZATION_ADMIN
+  RECRUITER
+  CANDIDATE
+
+  @@map("role_enum")
+}
+
+model User {
+  id            Int                  @id @default(autoincrement())
+  name          String?
+  email         String               @unique
+  password      String
+  role          Role                 @default(CANDIDATE)
+  status        String               @default("active")
+  emailVerified DateTime?            @map("email_verified")
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+
+  memberships   OrganizationMember[]
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@index([status])
+  @@map("User")
+}
+
+model Organization {
+  id          Int                  @id @default(autoincrement())
+  name        String
+  slug        String               @unique
+  description String?
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+
+  members     OrganizationMember[]
+  auditLogs   AuditLog[]
+
+  @@map("organization")
+}
+
+model OrganizationMember {
+  id             Int          @id @default(autoincrement())
+  userId         Int          @map("user_id")
+  organizationId Int          @map("organization_id")
+  role           Role         @default(CANDIDATE)
+  status         String       @default("active")
+  joinedAt       DateTime     @default(now()) @map("joined_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@index([userId])
+  @@index([status])
+  @@map("membership")
+}
+
+model RefreshToken {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  tokenHash  String   @map("token_hash")
+  expiresAt  DateTime @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([revokedAt])
+  @@map("refresh_token")
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  tokenHash String   @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_token")
+}
+
+model AuditLog {
+  id             Int           @id @default(autoincrement())
+  userId         Int?          @map("user_id")
+  organizationId Int?          @map("organization_id")
+  action         String
+  resourceType   String?       @map("resource_type")
+  resourceId     String?       @map("resource_id")
+  details        Json?
+  ipAddress      String?       @map("ip_address")
+  userAgent      String?       @map("user_agent")
+  occurredAt     DateTime      @default(now()) @map("occurred_at")
+
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([organizationId, occurredAt])
+  @@index([action, occurredAt])
+  @@map("audit_log")
+}
