@@ -1,8 +1,4 @@
-/** @tailwindcss/typography */
-import tailwindConfig from "./tailwind.config.cjs";
-
 export default {
-  ...tailwindConfig,
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -15,5 +11,4 @@ export default {
       },
     },
   },
-  plugins: [require("@tailwindcss/typography"), require("tailwindcss-animate")],
-}
+};

@@ -1,7 +1,11 @@
-/* Tailwind imports */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-primary: var(--accent);
+  --color-primary-foreground: #fff;
+  --color-secondary: var(--border);
+  --color-secondary-hover: var(--text-h);
+}
 
 /* Custom properties */
 :root {
