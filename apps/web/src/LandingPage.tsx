@@ -39,19 +39,19 @@ export default function LandingPage({ onLogin, onRegister }: LandingPageProps) {
               CalibQ transforms resumes into intelligent interviews, challenges candidate claims and evaluates real skills through adaptive, evidence-driven assessment.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+<div className="flex flex-col sm:flex-row gap-3">
               <button
                 className="btn btn-primary"
-                onClick={onLogin}
+                onClick={() => onLogin()}
               >
-                Start with CalibQ
+                Login
               </button>
-              <a
-                href="#how-it-works"
-                className="btn btn-ghost"
+              <button
+                className="btn btn-secondary"
+                onClick={() => onRegister()}
               >
-                Learn More
-              </a>
+                Sign up
+              </button>
             </div>
           </div>
 
@@ -351,10 +351,10 @@ export default function LandingPage({ onLogin, onRegister }: LandingPageProps) {
           <p className="body mb-6">
             Evaluate beyond prepared answers. Discover the knowledge, reasoning and potential behind every candidate.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+<div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               className="btn btn-primary"
-              onClick={onRegister}
+              onClick={() => onRegister()}
             >
               Get Started
             </button>
@@ -385,16 +385,16 @@ export default function LandingPage({ onLogin, onRegister }: LandingPageProps) {
             <div>
               <p className="text-gray-400 font-medium text-sm">Company</p>
               <ul className="mt-2 space-y-2">
-                <li><a href="#" className="hover:text-white transition-college">About</a></li>
-                <li><a href="#" className="hover:text-white transition-college">Contact</a></li>
+                <li><a className="hover:text-white transition-college">About</a></li>
+                <li><a className="hover:text-white transition-college">Contact</a></li>
               </ul>
             </div>
 
             <div>
               <p className="text-gray-400 font-medium text-sm">Legal</p>
               <ul className="mt-2 space-y-2">
-                <li><a href="#" className="hover:text-white transition-college">Privacy</a></li>
-                <li><a href="#" className="hover:text-white transition-college">Terms</a></li>
+                <li><a className="hover:text-white transition-college">Privacy</a></li>
+                <li><a className="hover:text-white transition-college">Terms</a></li>
               </ul>
             </div>
           </div>

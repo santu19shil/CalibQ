@@ -65,7 +65,7 @@ export default function EnvironmentCheckScreen({
           nextChecks[0].description = "No camera";
         }
         stream.getTracks().forEach((track) => track.stop());
-      } catch (error) {
+      } catch {
         // If user hasn't initiated, keep as pending rather than showing "denied"
         if (!userInitiated) {
           nextChecks[0].status = "pending";
@@ -90,7 +90,7 @@ export default function EnvironmentCheckScreen({
           nextChecks[1].status = "failed";
           nextChecks[1].description = "No audio input";
         }
-      } catch (error) {
+      } catch {
         // If user hasn't initiated, keep as pending rather than showing "denied"
         if (!userInitiated) {
           nextChecks[1].status = "pending";
@@ -116,7 +116,7 @@ export default function EnvironmentCheckScreen({
       window.setTimeout(() => { void audioContext.close(); }, 150);
       nextChecks[2].status = "passed";
       nextChecks[2].description = "Speaker working";
-    } catch (error) {
+    } catch {
       nextChecks[2].status = "failed";
       nextChecks[2].description = "Speaker failed";
     }
@@ -131,7 +131,7 @@ export default function EnvironmentCheckScreen({
         nextChecks[3].status = "failed";
         nextChecks[3].description = "No internet";
       }
-    } catch (error) {
+    } catch {
       nextChecks[3].status = "failed";
       nextChecks[3].description = "No internet";
     }

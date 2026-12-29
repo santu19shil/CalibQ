@@ -1,5 +1,3 @@
-import { cn } from "../../lib/utils";
-
 export function buttonVariants(
   options: {
     primary?: boolean;
@@ -21,7 +19,7 @@ export function buttonVariants(
 
   const primaryClass = variants.primary;
   const secondaryClass = variants.secondary;
-  const disabledClass = variants.disabled;
+  const disabledClass = disabled ? variants.disabled : "";
   const sizeClass = sizes[size];
 
   if (primary) {
