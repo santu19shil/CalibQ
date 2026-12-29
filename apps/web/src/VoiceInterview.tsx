@@ -1,21 +1,97 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import VoiceCapture from "./VoiceCapture";
+import { authenticatedFetch } from "./api";
 
-export interface VoiceInterviewProps { desiredRole: string; onInterviewEnd?: () => void; }
+type Question = { id: number; position: number; category: string; prompt: string; difficulty: number };
 
-export default function VoiceInterview({ desiredRole, onInterviewEnd }: VoiceInterviewProps) {
-  const [voiceState, setVoiceState] = useState<"idle" | "listening" | "speaking">("idle");
+export default function VoiceInterview({ interviewId, onInterviewEnd }: { interviewId: number; onInterviewEnd?: () => void }) {
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [capturedBytes, setCapturedBytes] = useState(0);
 
-  return <div className="min-h-screen bg-gray-50 p-4">
-    <div className="m-auto max-w-2xl rounded-xl bg-white p-6 shadow-md">
-      <h2 className="mb-6 text-center text-2xl font-bold">AI Interview: {desiredRole}</h2>
-      <div className={`mb-4 rounded-lg p-3 ${voiceState === "speaking" ? "bg-blue-100 text-blue-800" : "bg-gray-100 text-gray-800"}`}>
-        <p className="text-sm"><strong>Session state:</strong> {voiceState}</p>
-        <p className="text-xs">Captured audio: {capturedBytes} bytes</p>
-      </div>
-      <VoiceCapture onAudioChunk={(chunk) => setCapturedBytes((current) => current + chunk.byteLength)} onStateChange={setVoiceState} onError={(error) => console.error(error)} />
-      <button type="button" onClick={onInterviewEnd} className="mt-6 rounded bg-gray-200 px-4 py-2 text-gray-800">End Interview</button>
-    </div>
-  </div>;
+  async function loadQuestion() {
+    setLoading(true);
+    setError(null);
+    const response = await authenticatedFetch(`/api/interviews/${interviewId}/current-question`);
+    const data = await response.json() as { question?: Question; message?: string };
+    if (response.status === 404) { onInterviewEnd?.(); return; }
+    if (!response.ok || !data.question) throw new Error(data.message ?? "Question could not be loaded.");
+    setQuestion(data.question);
+    setAnswer("");
+    setLoading(false);
+  }
+
+  useEffect(() => { void loadQuestion().catch((loadError) => { setError(loadError instanceof Error ? loadError.message : "Question could not be loaded."); setLoading(false); }); }, [interviewId]);
+
+  async function submitAnswer() {
+    if (!question || !answer.trim()) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const response = await authenticatedFetch(`/api/interviews/${interviewId}/questions/${question.id}/answer`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answerText: answer }) });
+      const data = await response.json() as { message?: string };
+      if (!response.ok) throw new Error(data.message ?? "Answer could not be saved.");
+      await loadQuestion();
+    } catch (submitError) { setError(submitError instanceof Error ? submitError.message : "Answer could not be saved."); }
+    finally { setSubmitting(false); }
+  }
+
+  async function complete() {
+    const response = await authenticatedFetch(`/api/interviews/${interviewId}/complete`, { method: "POST" });
+    const data = await response.json() as { message?: string };
+    if (!response.ok) { setError(data.message ?? "Interview cannot be completed yet."); return; }
+    onInterviewEnd?.();
+  }
+
+  return (
+    <main className="min-h-screen bg-gray-50 p-3">
+      <section className="bg-white p-3">
+        <h1 className="text-sm font-semibold text-gray-900">Interview</h1>
+
+        {error && <p role="alert" className="text-sm text-red-700 mb-2">{error}</p>}
+
+        {loading ? (
+          <p>Loading question...</p>
+        ) : question ? (
+          <>
+            <p className="text-xs text-gray-500 mb-1">{question.category} · difficulty {question.difficulty}</p>
+            <h2 className="text-lg font-medium text-gray-900 mb-3">{question.prompt}</h2>
+            <textarea
+              value={answer}
+              onChange={(event) => setAnswer(event.target.value)}
+              className="w-full rounded border border-gray-300 p-2 text-sm text-gray-900"
+              placeholder="Write your answer"
+            />
+            <div className="mt-2 flex gap-2">
+              <button
+                disabled={submitting || !answer.trim()}
+                onClick={() => void submitAnswer()}
+                className="btn"
+              >
+                {submitting ? "Saving..." : "Submit answer"}
+              </button>
+              <button
+                onClick={() => void complete()}
+                className="btn"
+              >
+                Complete
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-gray-500">No unanswered question remains.</p>
+        )}
+
+        <VoiceCapture
+          onAudioChunk={(chunk) => setCapturedBytes((current) => current + chunk.byteLength)}
+          onStateChange={() => undefined}
+          onError={(captureError) => setError(captureError.message)}
+        />
+        <p className="text-xs text-gray-500">Microphone capture is local only; submit a written answer to persist it. Captured bytes: {capturedBytes}</p>
+      </section>
+    </main>
+  );
 }

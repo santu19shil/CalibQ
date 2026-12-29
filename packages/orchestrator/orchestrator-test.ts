@@ -26,7 +26,7 @@ describe("Orchestrator - Interview State Consistency", () => {
       expect(state.status).toBe("pending");
       expect(state.currentQuestionId).toBeNull();
       expect(state.askedQuestions.length).toBe(0);
-      expect.state.answeredQuestions.length).toBe(0);
+      expect(state.answeredQuestions.length).toBe(0);
       expect(state.elapsedMs).toBe(0);
     });
   });
@@ -208,7 +208,7 @@ describe("Orchestrator - Interview State Consistency", () => {
         claimId: "claim-1",
         reason: "Verify JavaScript experience",
         evidenceRequired: "moderate",
-      );
+      });
 
       expect(result.validated).toBe(true);
       expect(result.decision).toBe("INVESTIGATE_RESUME_CLAIM");

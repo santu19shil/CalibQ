@@ -3,7 +3,7 @@
 
 export interface VoiceServiceConfig {
   // API configuration
-  apiKey: string;
+  apiKey?: string;
   // Optional: organization ID for enterprise accounts
   organizationId?: string;
   // Voice model/voice selection
@@ -103,10 +103,10 @@ export interface VoiceServiceInterface {
   getState(): VoiceServiceState;
 
   // Add event listener
-  on(event: keyof VoiceServiceEvents, listener: VoiceServiceEvents[keyof VoiceServiceEvents]): void;
+  on(event: string, listener: (...args: any[]) => void): void;
 
   // Remove event listener
-  off(event: keyof VoiceServiceEvents, listener: VoiceServiceEvents[keyof VoiceServiceEvents]): void;
+  off(event: string, listener: (...args: any[]) => void): void;
 }
 
 // Factory function to create a voice service
@@ -114,18 +114,5 @@ export function createVoiceService(
   provider: "openai" | "google" | "deepgram" | "azure" | "custom",
   config?: Partial<VoiceServiceConfig>
 ): VoiceServiceInterface {
-  switch (provider) {
-    case "openai":
-      return createOpenAIService(config);
-    case "google":
-      return createGoogleService(config);
-    case "deepgram":
-      return createDeepgramService(config);
-    case "azure":
-      return createAzureService(config);
-    case "custom":
-      throw new Error("Custom voice service not yet implemented");
-    default:
-      throw new Error(`Unknown voice provider: ${provider}`);
-  }
+  throw new Error(`Voice provider '${provider}' is not wired into this package.`);
 }

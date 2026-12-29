@@ -21,18 +21,6 @@ import {
   type DecisionType,
   type DecisionResult,
   type OrchestratorState,
-  type askQuestionSchema,
-  type askFollowUpSchema,
-  type askClarificationSchema,
-  type increaseDifficultySchema,
-  type decreaseDifficultySchema,
-  type startCodingTaskSchema,
-  type startSyntaxTaskSchema,
-  type startDebuggingTaskSchema,
-  type startSqlTaskSchema,
-  type startSystemDesignSchema,
-  type investigateResumeClaimSchema,
-  type endInterviewSchema,
 } from "./schemas";
 
 // ============================================================
@@ -665,5 +653,4 @@ export class Orchestrator {
 // Export
 // ============================================================
 
-export { Orchestrator };
 export type { OrchestratorState, DecisionResult, DecisionType };

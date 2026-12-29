@@ -72,4 +72,4 @@ export type CandidateAnswer = z.infer<typeof candidateAnswerSchema>;
 
 export const insertCandidateAnswerSchema = candidateAnswerSchema.omit({ id: true, startedAt: true, completedAt: true });
 
-export type InsertCandidateAnswer = z.infer<typeof insertCandidateAnswerSchema>];
+export type InsertCandidateAnswer = z.infer<typeof insertCandidateAnswerSchema>;

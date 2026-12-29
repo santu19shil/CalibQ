@@ -31,6 +31,8 @@ model User {
   refreshTokens RefreshToken[]
   auditLogs     AuditLog[]
   passwordResetTokens PasswordResetToken[]
+  resumes       Resume[]
+  interviews    Interview[]
 
   @@index([status])
   @@map("User")
@@ -101,6 +103,112 @@ model PasswordResetToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("password_reset_token")
+}
+
+enum ResumeStatus {
+  UPLOADED
+  PARSED
+  FAILED
+}
+
+enum InterviewStatus {
+  DRAFT
+  READY
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+model Resume {
+  id          Int          @id @default(autoincrement())
+  userId      Int          @map("user_id")
+  fileName    String       @map("file_name")
+  mimeType    String       @map("mime_type")
+  fileSize    Int          @map("file_size")
+  textContent String       @map("text_content") @db.Text
+  parsedData  Json?        @map("parsed_data")
+  status      ResumeStatus @default(UPLOADED)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviews Interview[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("resume")
+}
+
+model Interview {
+  id              Int             @id @default(autoincrement())
+  userId          Int             @map("user_id")
+  resumeId        Int             @map("resume_id")
+  desiredRole     String          @map("desired_role")
+  experienceLevel String          @map("experience_level")
+  blueprint       Json?
+  status          InterviewStatus @default(DRAFT)
+  startedAt       DateTime?       @map("started_at")
+  completedAt     DateTime?       @map("completed_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume     Resume              @relation(fields: [resumeId], references: [id], onDelete: Restrict)
+  questions InterviewQuestion[]
+  assessment InterviewAssessment?
+
+  @@index([userId, createdAt])
+  @@index([resumeId])
+  @@index([status])
+  @@map("interview")
+}
+
+model InterviewQuestion {
+  id          Int      @id @default(autoincrement())
+  interviewId Int      @map("interview_id")
+  position    Int
+  category    String
+  prompt      String   @db.Text
+  difficulty  Int      @default(1)
+  objective   String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  interview Interview       @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  answer    CandidateAnswer?
+
+  @@unique([interviewId, position])
+  @@index([interviewId])
+  @@map("interview_question")
+}
+
+model CandidateAnswer {
+  id         Int      @id @default(autoincrement())
+  questionId Int      @unique @map("question_id")
+  answerText String?  @map("answer_text") @db.Text
+  transcript String?  @db.Text
+  score      Float?
+  feedback   String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  question InterviewQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("candidate_answer")
+}
+
+model InterviewAssessment {
+  id            Int      @id @default(autoincrement())
+  interviewId   Int      @unique @map("interview_id")
+  overallScore  Float    @map("overall_score")
+  technicalScore Float?  @map("technical_score")
+  communicationScore Float? @map("communication_score")
+  report        Json
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  interview Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@map("interview_assessment")
 }
 
 model AuditLog {

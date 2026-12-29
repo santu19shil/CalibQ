@@ -3,8 +3,8 @@
 // and generates comprehensive job readiness reports.
 
 import { z } from "zod";
-import { InterviewState, Orchestrator, DecisionType, DecisionResult, type OrchestratorState } from "./orchestrator";
-import { sqlChallengeSchema, startSqlTaskSchema, type Language } from "../packages/orchestrator/tasks";
+import { Orchestrator, DecisionType, DecisionResult, type OrchestratorState } from "./orchestrator";
+import { sqlChallengeSchema, startSqlTaskSchema, type Language } from "./tasks";
 
 // ============================================================
 // Role-Specific Evaluation Configurations
@@ -88,8 +88,8 @@ export const assessmentResultSchema = z.object({
   interviewTranscriptExcerpts: z.array(z.string()),
   recommendations: z.array(z.string()),
   assessmentLimitations: z.array(z.string()),
-  evidence completeness: z.number().min(0).max(1),
-);
+  evidenceCompleteness: z.number().min(0).max(1),
+});
 
 // ============================================================
 // Assessment Engine Class
@@ -387,7 +387,7 @@ export function generateFinalReport(
     recommendations.push(
       "Participate in more practical coding assessments or projects"
     );
-  )
+  }
   if (engine.getState().hrBehavioralCoverage < 0.5) {
     recommendations.push(
       "Practice behavioral interview questions and improve communication skills"

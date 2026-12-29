@@ -53,7 +53,7 @@ const languageConfig: Record<string, { compiler: string; image: string; timeout:
   go: { compiler: "go", image: "golang:1.21-alpine", timeout: 10000, memoryLimit: 256 },
   rust: { compiler: "rust", image: "rust:1.70-alpine", timeout: 15000, memoryLimit: 256 },
   c: { compiler: "gcc", image: "gcc:13-alpine", timeout: 10000, memoryLimit: 256 },
-  c++: { compiler: "g++", image: "g++:13-alpine", timeout: 10000, memoryLimit: 256 },
+  "c++": { compiler: "g++", image: "g++:13-alpine", timeout: 10000, memoryLimit: 256 },
   csharp: { compiler: "csc", image: "mcr.microsoft.com/dotnet/runtime:8.0", timeout: 15000, memoryLimit: 256 },
   sql: { compiler: "psql", image: "postgres:15-alpine", timeout: 30000, memoryLimit: 256 },
   solidity: { compiler: "solc", image: "paritytech/parity-dev:2.0", timeout: 30000, memoryLimit: 256 },
@@ -159,7 +159,7 @@ const apiImplementationSchema = baseTaskSchema.extend({
         type: z.string(),
       })
     ),
-  ).optional(),
+  }).optional(),
 });
 
 // Written Response Task

@@ -1,5 +1,7 @@
 /* AI Contracts for CalibQ Interview Orchestration */
 
+import { z } from "zod";
+
 // Question request contract
 export const questionRequestSchema = z.object({
   interviewId: z.number(),

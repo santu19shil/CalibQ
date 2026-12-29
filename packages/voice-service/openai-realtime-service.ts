@@ -1,7 +1,7 @@
 // CalibQ OpenAI Realtime Service Implementation
 // Provider-specific implementation for OpenAI Realtime API
 
-import { VoiceServiceInterface, VoiceServiceConfig, VoiceServiceEvents, VoiceServiceState, createVoiceService } from "./voice-service-interface";
+import { VoiceServiceInterface, VoiceServiceConfig, VoiceServiceEvents, VoiceServiceState } from "./voice-service-interface";
 
 // OpenAI Realtime API configuration
 const DEFAULT_CONFIG: Partial<VoiceServiceConfig> = {
@@ -32,16 +32,16 @@ const DEFAULT_CONFIG: Partial<VoiceServiceConfig> = {
 };
 
 class OpenAIRealtimeService implements VoiceServiceInterface {
-  private config: VoiceServiceConfig;
+  private config: Partial<VoiceServiceConfig>;
   private state: VoiceServiceState = VoiceServiceState.DISCONNECTED;
   private ws: WebSocket | null = null;
   private voice: string = "alloy";
-  private inputAudioFormat: { rate: number; channels: string; encoding: string } = {
+  private inputAudioFormat: { sampleRate: number; channels: string; encoding: string } = {
     sampleRate: 24000,
     channels: "mono",
     encoding: "pcm16",
   };
-  private outputAudioFormat: { rate: number; channels: string; encoding: string } = {
+  private outputAudioFormat: { sampleRate: number; channels: string; encoding: string } = {
     sampleRate: 24000,
     channels: "mono",
     encoding: "pcm16",
@@ -57,7 +57,7 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
     prefixPaddingMs: 300,
     silenceDurationMs: 500,
   };
-  private eventListeners: Map<keyof VoiceServiceEvents, Array<(...args: any[]) => void>> = new Map();
+  private eventListeners: Map<string, Array<(...args: any[]) => void>> = new Map();
   private audioBuffer: Buffer = Buffer.alloc(0);
   private responseInProgress = false;
   private latencySamples: number[] = [];
@@ -77,6 +77,21 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
   async initialize(): Promise<void> {
     // Configuration is set in constructor
     console.log("OpenAI Realtime service initialized");
+  }
+
+  private configureSession(): void {
+    this.ws?.send(JSON.stringify({
+      type: "session.update",
+      session: {
+        modalities: ["text", "audio"],
+        input_audio_format: this.inputAudioFormat.encoding,
+        output_audio_format: this.outputAudioFormat.encoding,
+      },
+    }));
+  }
+
+  private logLatency(latencyMs: number, _event: string): void {
+    this.config.latencyTracking?.logLatency(latencyMs);
   }
 
   // Connect to the OpenAI Realtime API
@@ -116,7 +131,7 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
             this.emit("reconnecting");
             this.connect();
           }
-        };
+        }, 1000);
       };
 
       this.ws.onerror = (error) => {
@@ -151,7 +166,7 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
     }
 
     // Encode audio as base64
-    const b64 audioBase64 = audioChunk.toString("base64");
+    const audioBase64 = audioChunk.toString("base64");
 
     // Send input audio buffer append event
     const event = {
@@ -199,13 +214,12 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
               silence_duration_ms: this.turnDetection.silenceDurationMs,
             }
           : undefined,
-      };
+      },
+    };
 
       this.ws?.send(JSON.stringify(event));
 
-      // Wait for response and emit audio when ready
-      // In a full implementation, we'd listen for the response audio events
-    }
+    // Response audio and transcript events are handled by the WebSocket listener.
   }
 
   // Interrupt the AI's current speech
@@ -234,7 +248,7 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
   }
 
   // Add event listener
-  on(event: keyof VoiceServiceEvents, listener: VoiceServiceEvents[keyof VoiceServiceEvents]): void {
+  on(event: string, listener: (...args: any[]) => void): void {
     if (!this.eventListeners.has(event)) {
       this.eventListeners.set(event, []);
     }
@@ -242,7 +256,7 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
   }
 
   // Remove event listener
-  off(event: keyof VoiceServiceEvents, listener: VoiceServiceEvents[keyof VoiceServiceEvents]): void {
+  off(event: string, listener: (...args: any[]) => void): void {
     const listeners = this.eventListeners.get(event);
     if (listeners) {
       this.eventListeners.set(event, listeners.filter(l => l !== listener));
@@ -250,7 +264,7 @@ class OpenAIRealtimeService implements VoiceServiceInterface {
   }
 
   // Emit an event to all listeners
-  private emit(event: keyof VoiceServiceEvents, ...args: any[]): void {
+  private emit(event: string, ...args: any[]): void {
     const listeners = this.eventListeners.get(event);
     if (listeners) {
       listeners.forEach(listener => listener(...args));
@@ -368,7 +382,7 @@ export function getOpenAIService(): OpenAIRealtimeService | null {
 }
 
 // Export the factory function as the main interface export
-export default createVoiceService;
+export default createOpenAIService;
 
 // Export types for use by other modules
 export type {
@@ -377,6 +391,3 @@ export type {
   VoiceServiceEvents,
   VoiceServiceState,
 };
-
-// Export the createVoiceService factory
-export { createVoiceService };

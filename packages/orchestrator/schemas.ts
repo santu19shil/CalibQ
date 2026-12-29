@@ -294,22 +294,8 @@ export interface DecisionResult {
 
 export type {
   DecisionType,
-  InterviewState,
   OrchestratorState,
   DecisionResult,
-  askQuestionSchema,
-  askFollowUpSchema,
-  askClarificationSchema,
-  increaseDifficultySchema,
-  decreaseDifficultySchema,
-  startCodingTaskSchema,
-  startSyntaxTaskSchema,
-  startDebuggingTaskSchema,
-  startSqlTaskSchema,
-  startSystemDesignTaskSchema,
-  investigateResumeClaimSchema,
-  endInterviewSchema,
-  interviewStateSchema,
 };
 
 // Re-export the Zod schemas for use by the backend
