@@ -28,7 +28,7 @@ export default function LoginScreen({ onAuthenticated }: { onAuthenticated: () =
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm sm:p-8">
         <div className="text-center">
-          <p className="text-sm font-semibold tracking-wide text-primary">CalibQ</p>
+          <img src="/calibq-logo.png" alt="CalibQ — Calibrate Your Quest" className="mx-auto mb-4 h-24 w-auto object-contain" />
           <label className="mt-2 block text-2xl font-semibold text-gray-900">
             {mode === "login" ? "Sign in to CalibQ" : "Create your CalibQ account"}
           </label>
