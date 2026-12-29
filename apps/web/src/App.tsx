@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { authenticatedFetch, bootstrapAuth, logout, login, register } from "./api";
-import { useNavigate } from "react-router-dom";
+import { authenticatedFetch, bootstrapAuth, logout } from "./api";
 import EnvironmentCheckScreen from "./EnvironmentCheckScreen";
 import InterviewPrepScreen from "./InterviewPrepScreen";
 import LoginScreen from "./LoginScreen";
@@ -9,9 +8,9 @@ import VoiceInterview from "./VoiceInterview";
 import LandingPage from "./LandingPage";
 
 export default function App() {
-  const navigate = useNavigate();
   const [authLoading, setAuthLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
   const [view, setView] = useState<"resume" | "prep" | "environment" | "interview" | "report">("resume");
   const [resume, setResume] = useState<{ id: number; parsedData: unknown } | null>(null);
   const [interviewId, setInterviewId] = useState<number | null>(null);
@@ -33,7 +32,7 @@ export default function App() {
       setReportError(loadError instanceof Error ? loadError.message : "Assessment report could not be loaded.");
     } finally {
       setReportLoading(false);
-      navigate("/report");
+      setView("report");
     }
   };
 
@@ -43,12 +42,20 @@ export default function App() {
 
   if (authLoading) return <main className="flex min-h-screen items-center justify-center">Loading...</main>;
 
+  if (!authenticated) {
+    return showAuth ? (
+      <LoginScreen onAuthenticated={() => { setAuthenticated(true); setShowAuth(false); }} />
+    ) : (
+      <LandingPage onLogin={() => setShowAuth(true)} onRegister={() => setShowAuth(true)} />
+    );
+  }
+
   // Report section content
   let reportSection = null;
   if (authenticated && view === "report" && interviewId) {
     reportSection = (
-      <>
-        <div className="mx-auto max-w-2xl space-y-4 p-4">
+      <main className="min-h-screen bg-gray-50 p-3">
+        <section className="bg-white p-3">
           <h1 className="text-lg font-semibold text-gray-900">Interview complete</h1>
           {reportLoading ? (
             <p className="text-gray-500">Loading your assessment...</p>
@@ -62,65 +69,48 @@ export default function App() {
           <button onClick={() => setView("resume")} className="btn w-full">
             Start another interview
           </button>
-        </div>
-      </>
+        </section>
+      </main>
     );
   }
 
   return (
-    <main className="min-h-screen">
-      <nav className="border-b bg-white/20 backdrop-blur px-3 py-2 sticky top-0 z-50" style={{ background: 'rgba(255, 255, 255, 0.05)' }}>
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <span className="text-xl font-semibold text-gray-900">CalibQ</span>
+    <main className="min-h-screen main-content">
+      {/* Fixed navbar - glassmorphism */}
+      <nav className="navbar glass">
+        <div className="container">
+          <div className="flex items-center justify-between">
+            <img src="/calibq-logo.png" alt="CalibQ — Calibrate Your Quest" className="h-10 w-auto object-contain" />
           </div>
-          <nav className="hidden md:flex items-center gap-8">
-            <a href="#how-it-works" className="text-sm text-gray-600 hover:text-gray-900 transition-college">How it works</a>
-            <a href="#features" className="text-sm text-gray-600 hover:text-gray-900 transition-college">Features</a>
-            <a href="#for-organizations" className="text-sm text-gray-600 hover:text-gray-900 transition-college">For organizations</a>
-          </nav>
           <div className="flex items-center gap-3">
-            <button onClick={() => void login("test@calibq.com", "password123").then(() => setAuthenticated(true))} className="btn text-sm">
-              Login
-            </button>
-            <button onClick={() => void register("Test", "test@calibq.com", "password123")} className="btn btn-secondary text-sm">
-              Sign up
+            <button onClick={() => void logout().then(() => setAuthenticated(false))} className="text-sm text-gray-200 underline">
+              Log out
             </button>
           </div>
         </div>
       </nav>
 
-      <section className="relative flex min-h-screen overflow-hidden">
-        <LandingPage
-          onLogin={() => void login("test@calibq.com", "password123").then(() => setAuthenticated(true))}
-          onRegister={() => void register("Test", "test@calibq.com", "password123")}
-        />
-      </section>
-
-      <div className="pt-24">
-        {authenticated && (
-          <EnvironmentCheckScreen
-            onStartInterview={() => setView("environment")}
-            onRetry={() => undefined}
-          />
-        )}
-        {view === "resume" && <ResumeScreen onUpload={(value) => { setResume(value); setView("prep"); }} />}
-        {view === "prep" && resume && (
-          <InterviewPrepScreen
-            resumeId={resume.id}
-            onInterviewCreated={(id) => { setInterviewId(id); setView("environment"); }}
-            onBack={() => setView("resume")}
-          />
-        )}
-        {view === "environment" && interviewId && (
-          <EnvironmentCheckScreen
-            onStartInterview={() => setView("interview")}
-            onRetry={() => undefined}
-          />
-        )}
-        {view === "interview" && interviewId && <VoiceInterview interviewId={interviewId} onInterviewEnd={() => void handleInterviewEnd()} />}
-        {reportSection}
-      </div>
+      {/* Authenticated application */}
+      {authenticated && (
+        <div className="pt-20">
+          {view === "resume" && <ResumeScreen onUpload={(value) => { setResume(value); setView("prep"); }} />}
+          {view === "prep" && resume && (
+            <InterviewPrepScreen
+              resumeId={resume.id}
+              onInterviewCreated={(id) => { setInterviewId(id); setView("environment"); }}
+              onBack={() => setView("resume")}
+            />
+          )}
+          {view === "environment" && interviewId && (
+            <EnvironmentCheckScreen
+              onStartInterview={() => setView("interview")}
+              onRetry={() => undefined}
+            />
+          )}
+          {view === "interview" && interviewId && <VoiceInterview interviewId={interviewId} onInterviewEnd={() => void handleInterviewEnd()} />}
+          {reportSection}
+        </div>
+      )}
     </main>
   );
 }
