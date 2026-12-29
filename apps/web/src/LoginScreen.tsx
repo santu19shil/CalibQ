@@ -25,10 +25,11 @@ export default function LoginScreen({ onAuthenticated }: { onAuthenticated: () =
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 py-6">
-      <form onSubmit={submit} className="w-full max-w-md space-y-3">
-        <div>
-          <label className="block text-sm font-medium text-gray-900 mb-1">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+      <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm sm:p-8">
+        <div className="text-center">
+          <p className="text-sm font-semibold tracking-wide text-primary">CalibQ</p>
+          <label className="mt-2 block text-2xl font-semibold text-gray-900">
             {mode === "login" ? "Sign in to CalibQ" : "Create your CalibQ account"}
           </label>
         </div>
@@ -48,6 +49,7 @@ export default function LoginScreen({ onAuthenticated }: { onAuthenticated: () =
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Name"
+            aria-label="Name"
             className="input"
           />
         )}
@@ -58,6 +60,7 @@ export default function LoginScreen({ onAuthenticated }: { onAuthenticated: () =
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
+          aria-label="Email"
           className="input"
         />
 
@@ -68,6 +71,7 @@ export default function LoginScreen({ onAuthenticated }: { onAuthenticated: () =
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
+          aria-label="Password"
           className="input"
         />
 

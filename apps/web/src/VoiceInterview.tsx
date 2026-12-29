@@ -15,9 +15,14 @@ export default function VoiceInterview({ interviewId, onInterviewEnd }: { interv
   async function loadQuestion() {
     setLoading(true);
     setError(null);
+    const startResponse = await authenticatedFetch(`/api/interviews/${interviewId}/start`, { method: "POST" });
+    if (!startResponse.ok && startResponse.status !== 409) {
+      const startData = await startResponse.json() as { message?: string };
+      throw new Error(startData.message ?? "Interview could not be started.");
+    }
     const response = await authenticatedFetch(`/api/interviews/${interviewId}/current-question`);
     const data = await response.json() as { question?: Question; message?: string };
-    if (response.status === 404) { onInterviewEnd?.(); return; }
+    if (response.status === 404) { await complete(); return; }
     if (!response.ok || !data.question) throw new Error(data.message ?? "Question could not be loaded.");
     setQuestion(data.question);
     setAnswer("");

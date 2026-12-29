@@ -76,6 +76,41 @@ body {
   margin: 0;
 }
 
+.input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.65rem 0.75rem;
+  color: #0f172a;
+  outline: none;
+}
+
+.input:focus {
+  border-color: #1a5eff;
+  box-shadow: 0 0 0 3px rgb(26 94 255 / 15%);
+}
+
+.btn {
+  border: 0;
+  border-radius: 0.5rem;
+  background: #1a5eff;
+  padding: 0.65rem 1rem;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
 h1,
 h2 {
   font-family: var(--heading);
