@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import { apiUrl } from "./api";
 
 export interface TaskWorkspaceProps {
   taskId: string;
@@ -20,7 +21,7 @@ export default function TaskWorkspace({ taskId, taskType, onComplete, onClose, c
     setIsRunning(true);
     setExecutionResult(null);
     try {
-      const response = await fetch("/api/task/execute", {
+      const response = await fetch(apiUrl("/api/task/execute"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ taskId, candidateId, code, language }),
